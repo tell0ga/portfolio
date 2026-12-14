@@ -70,21 +70,26 @@ if (introSection && nextSection) {
     if (reachedSection() === introSection) scrollToSection(nextSection);
   }, 1000) : undefined;
 
-  window.addEventListener('scroll', () => {
-    if (transitioning) return;
-    if (Math.abs(window.scrollY) > edgeTolerance) clearTimeout(automaticScroll);
-    const reached = reachedSection();
-    if (reached) {
-      departure = reached;
-      return;
-    }
-    if (!departure) return;
+  {
+    window.addEventListener('scroll', () => {
+      if (transitioning) return;
+      if (Math.abs(window.scrollY) > edgeTolerance) clearTimeout(automaticScroll);
+      const reached = reachedSection();
+      if (reached) {
+        departure = reached;
+        return;
+      }
+      if (!departure) {
+        departure = sections.reduce((closest, section) =>
+          Math.abs(section.getBoundingClientRect().top) < Math.abs(closest.getBoundingClientRect().top) ? section : closest);
+      }
 
-    const offset = departure.getBoundingClientRect().top;
-    if (Math.abs(offset) < triggerDistance) return;
-    const destination = sections[sections.indexOf(departure) + (offset < 0 ? 1 : -1)];
-    if (destination) scrollToSection(destination);
-  }, { passive: true });
+      const offset = departure.getBoundingClientRect().top;
+      if (Math.abs(offset) < triggerDistance) return;
+      const destination = sections[sections.indexOf(departure) + (offset < 0 ? 1 : -1)];
+      if (destination) scrollToSection(destination);
+    }, { passive: true });
+  }
 
   function scrollToSection(destination) {
 
@@ -422,6 +427,20 @@ if (menu) {
 }
 
 const translations = [
+  ['This lamp was designed by building on the design language of the previously developed FRAME element, with a focus on modularity and adaptability.', 'Esta lámpara parte del lenguaje de diseño de FRAME, desarrollado previamente, y se centra en la modularidad y la adaptabilidad.'],
+  ['Slide is an office chair that combines functionality and comfort in a unique and versatile design. Made from 10 mm plywood and a 12 mm aluminum tube, it can be assembled without the need for screws, adhesives, or additional tools.', 'Slide es una silla de oficina que combina funcionalidad y comodidad en un diseño singular y versátil. Fabricada con contrachapado de 10 mm y tubo de aluminio de 12 mm, se monta sin tornillos, adhesivos ni herramientas adicionales.'],
+  ['Its six wooden components fit together precisely, creating a sturdy and ergonomic structure that provides both stability and comfort. Additionally, its disassemblable design makes transportation and storage easy, adapting to a wide range of spaces and needs.', 'Sus seis componentes de madera encajan con precisión y crean una estructura resistente y ergonómica que aporta estabilidad y comodidad. Además, su diseño desmontable facilita el transporte y el almacenamiento y permite adaptarla a distintos espacios y necesidades.'],
+  ['A piece that balances practicality, natural aesthetics, and comfort for everyday use.', 'Una pieza que equilibra practicidad, estética natural y comodidad para el uso diario.'],
+  ['Ardo was developed through experimentation with reused materials, seeking a balance between lightness and weight.', 'Ardo nace de una experimentación con materiales reutilizados, buscando el balance entre ligereza y pesadez.'],
+  ['Inspired by lamps that project light onto a wall to illuminate their surroundings, we set out to explore honest lighting and a quiet sculptural presence.', 'Inspirados en las lámparas que proyectan su luz en la pared para iluminar el entorno, decidimos adentrarnos en la búsqueda de una iluminación honesta y una presencia escultórica silenciosa.'],
+  ['Light source and shade', 'Foco y pantalla'],
+  ['Adjustment and rotation', 'Regulación y rotación'],
+  ['The shade is central to how the lamp works: a light source illuminates it from behind, producing diffused light and a soft atmosphere.', 'El funcionamiento de esta lámpara recae en su pantalla; un foco la ilumina desde detrás, creando una luz difusa y una atmósfera suave.'],
+  ['The head features a manually operated knurled screw. This mechanism allows the light source to slide vertically to adjust its height and that of the shade.', 'El cabezal incorpora un sistema de regulación mediante un tornillo moleteado de ajuste manual. Este mecanismo permite deslizar el foco verticalmente para ajustar su altura y la de la pantalla.'],
+  ['It also tilts up and down by 45 degrees to direct the light.', 'Además, ofrece un ángulo de rotación de 45 grados hacia arriba y abajo para direccionar el punto de luz.'],
+  ['Frame', 'Frame'],
+  [', from English meaning structure or frame, is the main element that supports and organizes an object, giving form, stability, and coherence to the whole. In our design, it is the skeleton of the object, the element that connects the materials, and the part that enables its function and transformation.', ' significa estructura o bastidor en inglés. Es el elemento que sostiene y organiza un objeto y le da forma, estabilidad y coherencia al conjunto. En nuestro diseño, conecta los materiales y permite que la pieza funcione y se transforme.'],
+  ['← Back to projects', '← Volver a proyectos'],
   ['Skills used', 'Técnicas utilizadas'],
   ['Woodworking', 'Trabajo en madera'], ['Sawing, sanding, milling', 'Serrado, lijado y fresado'],
   ['Photography', 'Fotografía'], ['Shooting and editing in Photoshop and Illustrator', 'Toma de fotografías y edición en Photoshop e Illustrator'],
@@ -463,7 +482,7 @@ const translations = [
   ['Portrait', 'Retrato'], ['About Guillem Tello', 'Sobre Guillem Tello']
 ];
 
-const messagePairs = new Map(translations.flatMap(pair => pair.map(value => [value, pair])));
+const messagePairs = new Map(translations.flatMap(pair => pair.map(value => [value.trim(), pair])));
 const localized = [];
 const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
 while (walker.nextNode()) {
