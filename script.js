@@ -65,6 +65,7 @@ if (introSection && nextSection) {
 
   let departure = reachedSection();
   let transitioning = false;
+  let previousScroll = window.scrollY;
   const autoAdvance = document.body.matches('.about-page, .works-page, .sandbox-page');
   const automaticScroll = autoAdvance ? setTimeout(() => {
     if (reachedSection() === introSection) scrollToSection(nextSection);
@@ -72,6 +73,8 @@ if (introSection && nextSection) {
 
   {
     window.addEventListener('scroll', () => {
+      const direction = window.scrollY - previousScroll;
+      previousScroll = window.scrollY;
       if (transitioning) return;
       if (Math.abs(window.scrollY) > edgeTolerance) clearTimeout(automaticScroll);
       const reached = reachedSection();
@@ -87,7 +90,7 @@ if (introSection && nextSection) {
       const offset = departure.getBoundingClientRect().top;
       if (Math.abs(offset) < triggerDistance) return;
       const destination = sections[sections.indexOf(departure) + (offset < 0 ? 1 : -1)];
-      if (destination) scrollToSection(destination);
+      if (destination && ((offset < 0 && direction > 0) || (offset > 0 && direction < 0))) scrollToSection(destination);
     }, { passive: true });
   }
 
@@ -100,7 +103,8 @@ if (introSection && nextSection) {
     }
 
     const start = window.scrollY;
-    const distance = destination.getBoundingClientRect().top;
+    const limit = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const distance = Math.min(limit, start + destination.getBoundingClientRect().top) - start;
     const duration = 950;
     const startedAt = performance.now();
     transitioning = true;
@@ -217,6 +221,7 @@ if (nameText) {
       mask.fill();
       if (maskFrame == null) maskFrame = requestAnimationFrame(paintDamage);
       rebuild.hidden = false;
+      document.querySelector('.intro__hint')?.setAttribute('hidden', '');
 
       dust.style.height = bounds.bottom - introSection.getBoundingClientRect().top + 12 + 'px';
       const floor = dust.getBoundingClientRect();
@@ -258,7 +263,12 @@ if (nameText) {
     }
 
     let drag;
+    let touchStart;
     introSection.addEventListener('pointerdown', event => {
+      if (event.pointerType !== 'mouse' && event.target !== rebuild) {
+        touchStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
+        return;
+      }
       if (event.target === rebuild || event.pointerType !== 'mouse' || event.button !== 0) return;
       drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
       breakName(drag.x, drag.y);
@@ -304,13 +314,13 @@ if (nameText) {
       }
     });
     window.addEventListener('pointerup', stopDrag);
+    window.addEventListener('pointerup', event => {
+      if (touchStart?.id === event.pointerId && Math.hypot(event.clientX - touchStart.x, event.clientY - touchStart.y) < 14) breakName(event.clientX, event.clientY);
+      touchStart = null;
+    });
+    window.addEventListener('pointercancel', () => { touchStart = null; });
     window.addEventListener('pointercancel', stopDrag);
     window.addEventListener('blur', stopDrag);
-    introSection.addEventListener('click', event => {
-      if (event.target !== rebuild && event.pointerType && event.pointerType !== 'mouse') {
-        breakName(event.clientX, event.clientY);
-      }
-    });
   }
 }
 
@@ -427,6 +437,10 @@ if (menu) {
 }
 
 const translations = [
+  ['DRAG TO PLAY', 'ARRASTRA PARA JUGAR'],
+  ['Reset', 'Reiniciar'],
+  ['Interactive articulated figure. Drag to move. Press R to reset.', 'Muñeco articulado interactivo. Arrastra para moverlo. Pulsa R para reiniciar.'],
+  ['TAP TO BREAK', 'TOCA PARA ROMPER'],
   ['This lamp was designed by building on the design language of the previously developed FRAME element, with a focus on modularity and adaptability.', 'Esta lámpara parte del lenguaje de diseño de FRAME, desarrollado previamente, y se centra en la modularidad y la adaptabilidad.'],
   ['Slide is an office chair that combines functionality and comfort in a unique and versatile design. Made from 10 mm plywood and a 12 mm aluminum tube, it can be assembled without the need for screws, adhesives, or additional tools.', 'Slide es una silla de oficina que combina funcionalidad y comodidad en un diseño singular y versátil. Fabricada con contrachapado de 10 mm y tubo de aluminio de 12 mm, se monta sin tornillos, adhesivos ni herramientas adicionales.'],
   ['Its six wooden components fit together precisely, creating a sturdy and ergonomic structure that provides both stability and comfort. Additionally, its disassemblable design makes transportation and storage easy, adapting to a wide range of spaces and needs.', 'Sus seis componentes de madera encajan con precisión y crean una estructura resistente y ergonómica que aporta estabilidad y comodidad. Además, su diseño desmontable facilita el transporte y el almacenamiento y permite adaptarla a distintos espacios y necesidades.'],
