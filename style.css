@@ -13,6 +13,85 @@
 }
 
 html { background: #000; }
+.about-workshop {
+  box-sizing: border-box;
+  width: min(100%, 90rem);
+  margin-inline: auto;
+  padding: clamp(2rem, 6vw, 6rem) clamp(1.5rem, 5vw, 5rem);
+  color: #fff;
+  font-family: "Alte Haas Grotesk", Arial, sans-serif;
+}
+.about-workshop h2 {
+  margin: 0 0 1.25rem;
+  font-size: clamp(2rem, 5vw, 5rem);
+  line-height: 1;
+}
+.about-workshop__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: clamp(8rem, 20vw, 18rem);
+  gap: clamp(.5rem, 1.25vw, 1.25rem);
+}
+.about-workshop__grid img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.workshop-photo {
+  position: relative; min-width: 0; padding: 0; border: 0;
+  background: #171717; cursor: grab; touch-action: pan-y;
+  transition: transform 180ms ease;
+}
+.workshop-photo:is(:nth-child(1), :nth-child(6)) { grid-column: span 2; grid-row: span 2; }
+.workshop-photo.is-dragging { transform: scale(1.09); z-index: 2; cursor: grabbing; }
+.workshop-photo:focus-visible { outline: 2px solid #fff; outline-offset: 3px; z-index: 2; }
+.workshop-viewer { background: #111; color: #fff; border: 1px solid #555; padding: 1rem; max-width: min(90vw, 55rem); font: inherit; }
+.workshop-viewer::backdrop { background: #000c; }
+.workshop-viewer form { text-align: right; }
+.workshop-viewer button { font: inherit; color: inherit; background: transparent; padding: .5rem; border: 1px solid #666; }
+.workshop-viewer figure { margin: .75rem 0 0; }
+.workshop-viewer img { display: block; max-width: 100%; max-height: 72svh; margin-inline: auto; }
+.workshop-viewer figcaption { margin-top: .75rem; }
+@media (prefers-reduced-motion: reduce) { .workshop-photo { transition: none; } }
+@media (max-width: 48rem) {
+  .about-workshop__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.has-scroll-tape { scrollbar-width: none; }
+.has-scroll-tape::-webkit-scrollbar { display: none; }
+.scroll-tape {
+  position: fixed;
+  top: 0; right: 0; bottom: 0;
+  z-index: 40;
+  width: 15px; height: 100%; margin: 0; padding: 0;
+  writing-mode: vertical-lr;
+  direction: ltr;
+  appearance: none;
+  border: 0; border-left: 1px solid #fff;
+  border-radius: 0;
+  background: repeating-linear-gradient(to bottom, #fff 0 1px, transparent 1px 10px) right / 5px 100% no-repeat,
+    repeating-linear-gradient(to bottom, #fff 0 1px, transparent 1px 50px) right / 11px 100% no-repeat, #000;
+  touch-action: none;
+}
+.scroll-tape { background: transparent; border: 0; }
+.scroll-tape-ribbon {
+  position: fixed; top: 0; right: 0; z-index: 39;
+  width: 15px; height: 18px; pointer-events: none;
+  box-sizing: border-box; border-left: 1px solid #fff;
+  background: repeating-linear-gradient(to bottom, #000 0 1px, transparent 1px 10px) right / 5px 100% no-repeat,
+    repeating-linear-gradient(to bottom, #000 0 1px, transparent 1px 50px) right / 11px 100% no-repeat, #fff;
+}
+.scroll-tape-ribbon::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 5px; background: #000; border: 1px solid #fff; }
+.scroll-tape[hidden], .scroll-tape-ribbon[hidden] { display: none; }
+.scroll-tape::-webkit-slider-runnable-track { background: transparent; height: 100%; width: 15px; }
+.scroll-tape::-webkit-slider-thumb { appearance: none; width: 15px; height: 22px; background: transparent; border: 0; border-radius: 0; }
+.scroll-tape::-moz-range-track { background: transparent; }
+.scroll-tape::-moz-range-thumb { width: 13px; height: 20px; background: transparent; border: 0; border-radius: 0; }
+.scroll-tape:focus-visible { outline: 1px solid #fff; outline-offset: -2px; }
+@media (max-width: 48rem) {
+  .scroll-tape, .scroll-tape-ribbon { width: 10px; }
+  .site-nav { margin-right: 12px; }
+}
 body { margin: 0; min-height: 100vh; }
 
 .hammer-cursor {
@@ -438,6 +517,10 @@ body#inicio .profile .cover__portrait { width: min(42vw, 43svh, 29rem); }
 .about-details ul { list-style: none; padding: 0; }
 .about-details p, .about-details ul { margin: 0; color: #d3d3d3; }
 .about-details li + li { margin-top: .65rem; }
+.software-levels { margin: 0; }
+.software-levels > div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-block: .4rem; border-bottom: 1px solid #ffffff20; }
+.software-levels dt { font-weight: 400; }
+.software-levels dd { margin: 0; color: #aaa; font-size: .85em; white-space: nowrap; }
 
 @media (max-width: 42rem) {
   .about-details { max-width: 30rem; grid-template-columns: minmax(0, 1fr); }

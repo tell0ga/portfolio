@@ -6,6 +6,7 @@
   <title>About · Guillem Tello</title>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
+  <script src="ragdoll.js" defer></script>
 </head>
 <body class="about-page">
   <nav class="site-nav" aria-label="Navegación principal" lang="en">
@@ -21,11 +22,10 @@
       <h1 id="about-title" lang="en">ABOUT</h1>
     </section>
     <section class="cover about-content" aria-label="Sobre Guillem Tello">
-      <div class="profile" lang="en">
-        <p class="profile__place"><span>Born and raised in</span>Barcelona</p>
-        <img class="cover__portrait" src="assets/Autodidacta.png" alt="Guillem Tello sentado de perfil en una silla tubular" fetchpriority="high">
-        <p class="profile__education"><span>Currently studying</span>Industrial Design at ELISAVA</p>
-        <p class="profile__bio">I am an <strong>industrial design student</strong> focused on functional objects, <strong>material experimentation</strong> and <strong>hands-on prototyping</strong>. My work explores simple construction systems, <strong>modularity</strong> and adaptable products.</p>
+      <div class="about-playground">
+        <canvas id="about-ragdoll" tabindex="0" aria-label="Interactive articulated figure. Drag to move. Press R to reset."></canvas>
+        <p class="ragdoll-hint" lang="en">DRAG TO PLAY</p>
+        <button class="ragdoll-reset" type="button" lang="en">Reset</button>
       </div>
       <div class="about-details" lang="en">
         <section>
@@ -45,9 +45,36 @@
         </section>
         <section>
           <h2>Software</h2>
-          <p>Fusion, Blender, Rhino, AutoCAD, Photoshop, Illustrator and DaVinci Resolve.</p>
+          <dl class="software-levels">
+            <div><dt>Fusion</dt><dd>Mid-high</dd></div>
+            <div><dt>Blender</dt><dd>Medium</dd></div>
+            <div><dt>Rhino</dt><dd>Mid-high</dd></div>
+            <div><dt>AutoCAD</dt><dd>Medium</dd></div>
+            <div><dt>Photoshop</dt><dd>High</dd></div>
+            <div><dt>Illustrator</dt><dd>High</dd></div>
+            <div><dt>DaVinci Resolve</dt><dd>Mid-high</dd></div>
+          </dl>
         </section>
       </div>
+    </section>
+    <section class="about-workshop" aria-labelledby="workshop-title">
+      <h2 id="workshop-title">In the workshop</h2>
+      <div class="about-workshop__grid">
+        <img src="assets/Fotos%20proceso/WhatsApp%20Image%202026-01-10%20at%2014.55.27.jpeg" alt="" width="3" height="4" loading="lazy" decoding="async">
+        <img src="assets/Fotos%20proceso/WhatsApp%20Image%202026-01-10%20at%2014.55.38.jpeg" alt="" width="3" height="4" loading="lazy" decoding="async">
+        <img src="assets/Fotos%20proceso/WhatsApp%20Image%202026-01-10%20at%2014.55.46%20(1).jpeg" alt="" width="3" height="4" loading="lazy" decoding="async">
+        <img src="assets/Fotos%20proceso/WhatsApp%20Image%202026-01-10%20at%2014.55.46.jpeg" alt="" width="3" height="4" loading="lazy" decoding="async">
+        <img src="assets/Fotos%20proceso/WhatsApp%20Image%202026-01-10%20at%2014.55.47.jpeg" alt="" width="3" height="4" loading="lazy" decoding="async">
+        <img src="assets/Fotos%20proceso/WhatsApp%20Image%202026-01-10%20at%2015.58.47%20(1).jpeg" alt="" width="3" height="4" loading="lazy" decoding="async">
+        <img src="assets/Fotos%20proceso/WhatsApp%20Image%202026-01-10%20at%2015.58.47.jpeg" alt="" width="3" height="4" loading="lazy" decoding="async">
+        <img src="assets/Fotos%20proceso/WhatsApp%20Image%202026-01-10%20at%2016.04.33.jpeg" alt="" width="3" height="4" loading="lazy" decoding="async">
+        <img src="assets/Fotos%20proceso/WhatsApp%20Image%202026-01-10%20at%2016.04.46.jpeg" alt="" width="3" height="4" loading="lazy" decoding="async">
+        <img src="assets/Fotos%20proceso/WhatsApp%20Image%202026-12-15%20at%2010.40.43.jpeg" alt="" width="3" height="4" loading="lazy" decoding="async">
+      </div>
+      <dialog class="workshop-viewer" aria-labelledby="workshop-caption">
+        <form method="dialog"><button autofocus>Close photo</button></form>
+        <figure><img alt=""><figcaption id="workshop-caption"></figcaption></figure>
+      </dialog>
     </section>
   </main>
 </body>

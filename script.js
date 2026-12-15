@@ -52,6 +52,39 @@ document.addEventListener('pointerdown', (event) => {
 
 const introSection = document.querySelector('.intro');
 
+// Monochrome measuring tape: native range supports touch, dragging and keys.
+{
+  const tape = document.createElement('input');
+  tape.type = 'range'; tape.min = '0'; tape.max = '1000'; tape.value = '0';
+  tape.className = 'scroll-tape';
+  tape.setAttribute('aria-label', 'Scroll');
+  const ribbon = document.createElement('div');
+  ribbon.className = 'scroll-tape-ribbon';
+  ribbon.setAttribute('aria-hidden', 'true');
+  document.body.append(ribbon, tape);
+  document.documentElement.classList.add('has-scroll-tape');
+  let pending = false;
+  const update = () => {
+    pending = false;
+    const extent = document.documentElement.scrollHeight - innerHeight;
+    tape.hidden = extent <= 2;
+    ribbon.hidden = extent <= 2;
+    tape.value = extent > 0 ? Math.round(scrollY / extent * 1000) : 0;
+    const progress = extent > 0 ? Math.max(0, Math.min(1, scrollY / extent)) : 0;
+    ribbon.style.height = (18 + progress * (innerHeight - 18)) + 'px';
+  };
+  addEventListener('scroll', () => {
+    if (!pending) { pending = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  addEventListener('resize', update);
+  new ResizeObserver(update).observe(document.body);
+  tape.addEventListener('input', () => {
+    const extent = document.documentElement.scrollHeight - innerHeight;
+    scrollTo({ top: Number(tape.value) / 1000 * extent, behavior: 'instant' });
+  });
+  update();
+}
+
 const nextSection = document.querySelector('.cover, .works');
 
 if (introSection && nextSection) {
@@ -437,6 +470,9 @@ if (menu) {
 }
 
 const translations = [
+  ['Close photo', 'Cerrar foto'],
+  ['In the workshop', 'En el taller'],
+  ['Mid-high', 'Medio-alto'], ['Medium', 'Medio'], ['High', 'Alto'],
   ['DRAG TO PLAY', 'ARRASTRA PARA JUGAR'],
   ['Reset', 'Reiniciar'],
   ['Interactive articulated figure. Drag to move. Press R to reset.', 'Muñeco articulado interactivo. Arrastra para moverlo. Pulsa R para reiniciar.'],
@@ -548,6 +584,65 @@ let savedLanguage;
 try { savedLanguage = localStorage.getItem('portfolio-language'); } catch {}
 const requestedLanguage = new URLSearchParams(location.search).get('lang');
 applyLanguage([requestedLanguage, savedLanguage].find(lang => lang === 'es' || lang === 'en') || 'en');
+
+const workshopViewer = document.querySelector('.workshop-viewer');
+if (workshopViewer) {
+  const captions = [
+    ['Spray-painting a tubular metal frame.', 'Pintura en espray sobre una estructura tubular.'],
+    ['A wooden top and tubular frame on the workbench.', 'Tablero de madera y estructura tubular en el banco de trabajo.'],
+    ['Working with the tubular frame and its black panel.', 'Trabajo con la estructura tubular y su panel negro.'],
+    ['Workshop process', 'Proceso de taller'],
+    ['Painting a metal frame in the spray booth.', 'Pintando una estructura metálica en la cabina.'],
+  ];
+  const fullImage = workshopViewer.querySelector('img');
+  const caption = workshopViewer.querySelector('figcaption');
+
+  document.querySelectorAll('.about-workshop__grid img').forEach((img, index) => {
+    const tile = document.createElement('button');
+    tile.type = 'button';
+    tile.className = 'workshop-photo';
+    tile.setAttribute('aria-haspopup', 'dialog');
+    img.before(tile);
+    tile.append(img);
+    const description = () => {
+      const es = document.documentElement.lang === 'es';
+      return captions[index]?.[es ? 1 : 0] || (es ? 'Proceso de taller' : 'Workshop process');
+    };
+    const label = () => tile.setAttribute('aria-label', `${description()} (${index + 1})`);
+    label();
+    new MutationObserver(label).observe(document.documentElement, { attributeFilter: ['lang'] });
+    img.draggable = false;
+    let press;
+    let dragged = false;
+    tile.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      dragged = false;
+      press = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      tile.setPointerCapture(event.pointerId);
+    });
+    tile.addEventListener('pointermove', event => {
+      if (press?.id !== event.pointerId) return;
+      if (Math.hypot(event.clientX - press.x, event.clientY - press.y) < 7) return;
+      dragged = true;
+      tile.classList.add('is-dragging');
+    });
+    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      tile.addEventListener(event, () => {
+        press = null;
+        tile.classList.remove('is-dragging');
+      });
+    }
+    tile.addEventListener('click', event => {
+      if (dragged && event.detail) return;
+      fullImage.src = img.src;
+      caption.textContent = description();
+      workshopViewer.showModal();
+    });
+  });
+  workshopViewer.addEventListener('click', event => {
+    if (event.target === workshopViewer) workshopViewer.close();
+  });
+}
 languages.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button) return;

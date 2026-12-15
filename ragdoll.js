@@ -5,14 +5,17 @@
   if (!ctx) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const portrait = new Image();
-  portrait.src = 'assets/Retrato%20de%20hombre%20en%20collage%20de%20papel.png';
+  portrait.src = 'assets/Marioneta%20digital%20modular%2C%20piezas%20recortadas.png';
   portrait.onload = () => { if (points) draw(); };
   let width, height, scale, points, links, held = null, pointer, frame, last = 0, visible = false;
-  const sourceJoints = [[426,300],[426,620],[263,695],[602,695],[207,850],[637,850],[201,1080],[655,1080],[426,990],[337,1030],[522,1030],[304,1370],[543,1405],[286,1680],[554,1680]];
+  const sourceJoints = [[426,300],[426,620],[263,695],[602,695],[207,880],[637,880],[201,1130],[655,1130],[426,1040],[337,1155],[522,1155],[304,1390],[543,1390],[286,1650],[554,1650],[426,1190],[220,1710],[620,1710]];
   const pose = sourceJoints.map(([x,y])=>[(x-426)*.2,(y-980)*.2]);
-  const bones = [[0,1],[1,2],[1,3],[2,3],[2,4],[4,6],[3,5],[5,7],[1,8],[2,8],[3,8],[8,9],[8,10],[9,10],[9,11],[11,13],[10,12],[12,14]];
+  const bones = [[0,1],[1,2],[1,3],[2,3],[2,4],[4,6],[3,5],[5,7],[1,8],[2,8],[3,8],[8,9],[8,10],[9,10],[9,11],[11,13],[10,12],[12,14],[8,15],[9,15],[10,15],[13,16],[14,17]];
   // Internal braces keep the neck upright and give the torso more rigidity.
   const braces = [[0,2],[0,3],[2,9],[3,10]];
+  const hitAreas = [];
+  let activePointer = null;
+  let grabOffset;
   function reset() {
     held = null;
     points = pose.map(([x,y]) => ({x:width/2+x*scale,y:height*.43+y*scale,px:width/2+x*scale,py:height*.43+y*scale}));
@@ -28,28 +31,34 @@
   }
   function draw() {
     ctx.clearRect(0,0,width,height);
+    hitAreas.length = 0;
     if(portrait.complete && portrait.naturalWidth) {
-      const piece=(a,b,polygon)=>{
-        const [sx,sy]=sourceJoints[a], [ex,ey]=sourceJoints[b];
+      const piece=(a,b,[x,y,w,h],[sx,sy,ex,ey],crossScale)=>{
         const p=points[a],q=points[b];
         const sourceAngle=Math.atan2(ey-sy,ex-sx);
         const targetAngle=Math.atan2(q.y-p.y,q.x-p.x);
-        const stretch=Math.hypot(q.x-p.x,q.y-p.y)/(Math.hypot(ex-sx,ey-sy)*.2*scale);
-        ctx.save();ctx.translate(p.x,p.y);ctx.rotate(targetAngle);ctx.scale(stretch,1);ctx.rotate(-sourceAngle);ctx.scale(.2*scale,.2*scale);ctx.translate(-sx,-sy);
-        ctx.beginPath();polygon.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.clip();
-        ctx.drawImage(portrait,0,0,853,1774);ctx.restore();
+        const stretch=Math.hypot(q.x-p.x,q.y-p.y)/Math.hypot(ex-sx,ey-sy);
+        ctx.save();ctx.translate(p.x,p.y);ctx.rotate(targetAngle);ctx.scale(stretch,crossScale*scale);ctx.rotate(-sourceAngle);ctx.translate(-sx,-sy);
+        const path = new Path2D();
+        path.rect(x,y,w,h);
+        hitAreas.push({ a, b, path, transform: ctx.getTransform() });
+        ctx.clip(path);
+        ctx.drawImage(portrait,x,y,w,h,x,y,w,h);ctx.restore();
       };
       // Separate overlapping paper silhouettes; joints have no visible hardware.
-      piece(11,13,[[185,1320],[430,1320],[430,1774],[150,1774]]);
-      piece(12,14,[[415,1330],[660,1330],[710,1774],[415,1774]]);
-      piece(9,11,[[250,960],[440,960],[435,1420],[185,1420]]);
-      piece(10,12,[[415,960],[610,960],[660,1460],[415,1460]]);
-      piece(4,6,[[147,810],[281,835],[252,1205],[144,1205]]);
-      piece(5,7,[[577,830],[702,825],[713,1205],[600,1205]]);
-      piece(2,4,[[208,610],[332,650],[277,865],[161,838]]);
-      piece(3,5,[[535,630],[645,620],[699,839],[590,872]]);
-      piece(1,8,[[333,570],[536,570],[591,975],[517,1018],[263,993],[275,749]]);
-      piece(1,0,[[100,0],[750,0],[750,515],[565,640],[300,640],[100,498]]);
+      piece(13,16,[975,815,244,184],[1159,867,1030,945],.19);
+      piece(14,17,[1263,815,255,194],[1326,867,1440,945],.19);
+      piece(11,13,[530,750,182,262],[628,774,628,973],.26);
+      piece(12,14,[755,750,184,262],[845,774,845,973],.26);
+      piece(9,11,[40,750,203,262],[149,779,132,972],.26);
+      piece(10,12,[282,750,200,262],[380,779,385,972],.26);
+      piece(8,15,[1050,137,398,288],[1240,177,1245,386],.19);
+      piece(4,6,[849,440,133,300],[916,470,908,709],.22);
+      piece(5,7,[1195,440,137,300],[1254,470,1266,710],.22);
+      piece(2,4,[123,440,175,255],[240,472,182,661],.22);
+      piece(3,5,[462,440,184,255],[518,472,584,661],.22);
+      piece(1,8,[594,8,352,416],[773,53,773,385],.24);
+      piece(1,0,[102,0,357,434],[278,389,278,182],.30);
       return;
     }
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -127,7 +136,18 @@
         if (!reduced && held === null) p.y+=Math.sin(now*.001+i*.3)*.008;
       });
       for(let n=0;n<10;n++) {
-        if(held!==null) { points[held].x=pointer.x;points[held].y=pointer.y; }
+        if (held !== null) {
+          const point = points[held];
+          const restX = width / 2 + pose[held][0] * scale;
+          const restY = height * .43 + pose[held][1] * scale;
+          // Soften the drag at the edges instead of pinning a joint to the corner.
+          const reachX = width * .23;
+          const reachY = height * .10;
+          const targetX = restX + reachX * Math.tanh((pointer.x - restX) / reachX);
+          const targetY = restY + reachY * Math.tanh((pointer.y - restY) / reachY);
+          point.x += (targetX - point.x) * .28;
+          point.y += (targetY - point.y) * .28;
+        }
         links.forEach(({a,b,length}) => {
           const p=points[a],q=points[b],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1,f=(d-length)/d*.5;
           if(a!==held){p.x+=dx*f;p.y+=dy*f;} if(b!==held){q.x-=dx*f;q.y-=dy*f;}
@@ -140,9 +160,8 @@
         }
         if(held!==8){
           pelvis.x+=(neck.x-pelvis.x)*.015;
-          pelvis.y+=(neck.y+74*scale-pelvis.y)*.02;
+          pelvis.y+=(neck.y+84*scale-pelvis.y)*.02;
         }
-        points.forEach((p,i)=>{const margin=(i===0?78:28)*scale;p.x=Math.max(margin,Math.min(width-margin,p.x));p.y=Math.max(margin,Math.min(height-60*scale,p.y));});
       }
       draw();
     }
@@ -151,14 +170,42 @@
   function start(){if(frame==null&&visible&&!document.hidden)frame=requestAnimationFrame(tick);}
   function locate(e){const b=canvas.getBoundingClientRect();return{x:e.clientX-b.left,y:e.clientY-b.top};}
   canvas.addEventListener('pointerdown',e=>{
-    pointer=locate(e);let distance=70*scale;
-    points.forEach((p,i)=>{const d=Math.hypot(p.x-pointer.x,p.y-pointer.y);if(d<distance){distance=d;held=i;}});
-    if(held!==null){canvas.setPointerCapture(e.pointerId);document.querySelector('.ragdoll-hint').hidden=true;}
+    if (activePointer !== null || e.button !== 0) return;
+    const position = locate(e);
+    const pixelX = position.x * canvas.width / width;
+    const pixelY = position.y * canvas.height / height;
+    for (let i = hitAreas.length - 1; i >= 0; i--) {
+      const { a, b, path, transform } = hitAreas[i];
+      ctx.save();
+      ctx.setTransform(transform);
+      const hit = ctx.isPointInPath(path, pixelX, pixelY);
+      ctx.restore();
+      if (!hit) continue;
+      const distance = index => Math.hypot(points[index].x-position.x, points[index].y-position.y);
+      held = b === 0 || distance(b) < distance(a) ? b : a;
+      break;
+    }
+    if (held === null) return;
+    activePointer = e.pointerId;
+    grabOffset = { x: points[held].x-position.x, y: points[held].y-position.y };
+    pointer = { x: points[held].x, y: points[held].y };
+    canvas.setPointerCapture(e.pointerId);
+    document.querySelector('.ragdoll-hint').hidden = true;
   });
-  canvas.addEventListener('pointermove',e=>{if(held!==null)pointer=locate(e);});
-  canvas.addEventListener('pointerup',()=>{held=null;points.forEach(p=>{p.px=p.x;p.py=p.y;});});
-  canvas.addEventListener('pointercancel',()=>{held=null;});
-  canvas.addEventListener('lostpointercapture',()=>{held=null;});
+  canvas.addEventListener('pointermove', e => {
+    if (e.pointerId !== activePointer || held === null) return;
+    const position = locate(e);
+    pointer = { x: position.x + grabOffset.x, y: position.y + grabOffset.y };
+  });
+  function release(e) {
+    if (e.pointerId !== activePointer) return;
+    activePointer = null;
+    held = null;
+    points.forEach(p => { p.px = p.x; p.py = p.y; });
+  }
+  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    canvas.addEventListener(event, release);
+  }
   canvas.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='r')reset();});
   document.querySelector('.ragdoll-reset').addEventListener('click',reset);
   new ResizeObserver(resize).observe(canvas);
